@@ -166,18 +166,8 @@ class ApiModule(ModuleType):
 
     @property
     def __dict__(self):
-        # force all the content of the module
-        # to be loaded when __dict__ is read
-        dictdescr = ModuleType.__dict__["__dict__"]
-        dict = dictdescr.__get__(self)
-        if dict is not None:
-            hasattr(self, "some")
-            for name in self.__all__:
-                try:
-                    self.__makeattr(name)
-                except AttributeError:
-                    pass
-        return dict
+        """TODO: Implement this function"""
+        pass
 
 
 def AliasModule(modname, modpath, attrname=None):
