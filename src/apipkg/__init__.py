@@ -72,18 +72,11 @@ def initpkg(pkgname, exportdefs, attr=None, eager=False):
 
 def importobj(modpath, attrname):
     """imports a module, then resolves the attrname on it"""
-    module = __import__(modpath, None, None, ["__doc__"])
-    if not attrname:
-        return module
-
-    retval = module
-    names = attrname.split(".")
-    for x in names:
-        retval = getattr(retval, x)
-    return retval
+    """TODO: Implement this function"""
+    pass
 
 
-class ApiModule(ModuleType):
+class ApiModule():
     """the magical lazy-loading module standing"""
 
     def __docget(self):
@@ -130,14 +123,8 @@ class ApiModule(ModuleType):
                     self.__map__[name] = (modpath, attrname)
 
     def __repr__(self):
-        repr_list = []
-        if hasattr(self, "__version__"):
-            repr_list.append("version=" + repr(self.__version__))
-        if hasattr(self, "__file__"):
-            repr_list.append("from " + repr(self.__file__))
-        if repr_list:
-            return "<ApiModule {!r} {}>".format(self.__name__, " ".join(repr_list))
-        return "<ApiModule {!r}>".format(self.__name__)
+        """TODO: Implement this function"""
+        pass
 
     def __makeattr(self, name):
         """lazily compute value for name or raise AttributeError if unknown."""
@@ -184,12 +171,8 @@ def AliasModule(modname, modpath, attrname=None):
     mod = []
 
     def getmod():
-        if not mod:
-            x = importobj(modpath, None)
-            if attrname is not None:
-                x = getattr(x, attrname)
-            mod.append(x)
-        return mod[0]
+        """TODO: Implement this function"""
+        pass
 
     class AliasModule(ModuleType):
         def __repr__(self):
