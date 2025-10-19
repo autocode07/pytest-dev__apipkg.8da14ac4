@@ -208,6 +208,7 @@ def AliasModule(modname, modpath, attrname=None):
             setattr(getmod(), name, value)
 
         def __delattr__(self, name):
+            """TODO: Implement this function"""
             delattr(getmod(), name)
 
     return AliasModule(str(modname))
