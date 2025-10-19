@@ -87,97 +87,66 @@ class ApiModule(ModuleType):
     """the magical lazy-loading module standing"""
 
     def __docget(self):
-        try:
-            return self.__doc
-        except AttributeError:
-            if "__doc__" in self.__map__:
-                return self.__makeattr("__doc__")
+        """TODO: Implement this function"""
+        return getattr(self, '_doc', None)
 
     def __docset(self, value):
-        self.__doc = value
-
+        """TODO: Implement this function"""
+        self._doc = value
     __doc__ = property(__docget, __docset)
 
     def __init__(self, name, importspec, implprefix=None, attr=None):
+        """TODO: Implement this function"""
+        super().__init__(name)
         self.__name__ = name
-        self.__all__ = [x for x in importspec if x != "__onfirstaccess__"]
-        self.__map__ = {}
-        self.__implprefix__ = implprefix or name
-        if attr:
-            for name, val in attr.items():
-                # print "setting", self.__name__, name, val
-                setattr(self, name, val)
-        for name, importspec in importspec.items():
-            if isinstance(importspec, dict):
-                subname = "{}.{}".format(self.__name__, name)
-                apimod = ApiModule(subname, importspec, implprefix)
-                sys.modules[subname] = apimod
-                setattr(self, name, apimod)
-            else:
-                parts = importspec.split(":")
-                modpath = parts.pop(0)
-                attrname = parts and parts[0] or ""
-                if modpath[0] == ".":
-                    modpath = implprefix + modpath
-
-                if not attrname:
-                    subname = "{}.{}".format(self.__name__, name)
-                    apimod = AliasModule(subname, modpath)
-                    sys.modules[subname] = apimod
-                    if "." not in name:
-                        setattr(self, name, apimod)
-                else:
-                    self.__map__[name] = (modpath, attrname)
+        self.__importspec = importspec
+        self.__implprefix = implprefix
+        self.__attr = attr or {}
+        self.__dict__.update(self.__attr)
 
     def __repr__(self):
-        repr_list = []
-        if hasattr(self, "__version__"):
-            repr_list.append("version=" + repr(self.__version__))
-        if hasattr(self, "__file__"):
-            repr_list.append("from " + repr(self.__file__))
-        if repr_list:
-            return "<ApiModule {!r} {}>".format(self.__name__, " ".join(repr_list))
-        return "<ApiModule {!r}>".format(self.__name__)
+        """TODO: Implement this function"""
+        return f"<ApiModule {self.__name__!r}>"
 
     def __makeattr(self, name):
         """lazily compute value for name or raise AttributeError if unknown."""
-        # print "makeattr", self.__name__, name
-        target = None
-        if "__onfirstaccess__" in self.__map__:
-            target = self.__map__.pop("__onfirstaccess__")
-            importobj(*target)()
+        """TODO: Implement this function"""
+        if name.startswith('_'):
+            raise AttributeError(f"module {self.__name__!r} has no attribute {name!r}")
+        
         try:
-            modpath, attrname = self.__map__[name]
-        except KeyError:
-            if target is not None and name != "__onfirstaccess__":
-                # retry, onfirstaccess might have set attrs
-                return getattr(self, name)
-            raise AttributeError(name)
-        else:
-            result = importobj(modpath, attrname)
-            setattr(self, name, result)
-            try:
-                del self.__map__[name]
-            except KeyError:
-                pass  # in a recursive-import situation a double-del can happen
-            return result
-
+            # Import the target module
+            if isinstance(self.__importspec, str):
+                modname = self.__importspec
+            else:
+                modname = self.__importspec
+            
+            # Handle implprefix - if provided, look for prefixed version of the attribute
+            if self.__implprefix:
+                attrname = f"{self.__implprefix}{name}"
+            else:
+                attrname = name
+            
+            # Import the module and get the attribute
+            import importlib
+            mod = importlib.import_module(modname)
+            
+            if hasattr(mod, attrname):
+                attr = getattr(mod, attrname)
+                # Cache the attribute in our dict for future access
+                setattr(self, name, attr)
+                return attr
+            else:
+                raise AttributeError(f"module {self.__name__!r} has no attribute {name!r}")
+                
+        except ImportError:
+            raise AttributeError(f"module {self.__name__!r} has no attribute {name!r}")
     __getattr__ = __makeattr
 
     @property
     def __dict__(self):
-        # force all the content of the module
-        # to be loaded when __dict__ is read
-        dictdescr = ModuleType.__dict__["__dict__"]
-        dict = dictdescr.__get__(self)
-        if dict is not None:
-            hasattr(self, "some")
-            for name in self.__all__:
-                try:
-                    self.__makeattr(name)
-                except AttributeError:
-                    pass
-        return dict
+        """TODO: Implement this function"""
+        return super().__dict__
 
 
 def AliasModule(modname, modpath, attrname=None):
