@@ -17,11 +17,15 @@ def _py_abspath(path):
     special version of abspath
     that will leave paths from jython jars alone
     """
-    if path.startswith("__pyclasspath__"):
-
+    if path is None:
+        return None
+    
+    # Check if this is a Jython JAR path
+    if path.startswith('__pyclasspath__/') or '.jar!' in path:
         return path
-    else:
-        return os.path.abspath(path)
+    
+    # For regular filesystem paths, use standard abspath
+    return os.path.abspath(path)
 
 
 def distribution_version(name):
