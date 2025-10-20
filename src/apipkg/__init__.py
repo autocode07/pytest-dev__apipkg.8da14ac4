@@ -129,15 +129,11 @@ class ApiModule(ModuleType):
                 else:
                     self.__map__[name] = (modpath, attrname)
 
-    def __repr__(self):
-        repr_list = []
-        if hasattr(self, "__version__"):
-            repr_list.append("version=" + repr(self.__version__))
-        if hasattr(self, "__file__"):
-            repr_list.append("from " + repr(self.__file__))
-        if repr_list:
-            return "<ApiModule {!r} {}>".format(self.__name__, " ".join(repr_list))
-        return "<ApiModule {!r}>".format(self.__name__)
+    def getmod():
+        if not mod:
+            result = importobj(modpath, attrname)
+            mod.append(result)
+        return mod[0]
 
     def __makeattr(self, name):
         """lazily compute value for name or raise AttributeError if unknown."""
