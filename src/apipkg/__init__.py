@@ -185,10 +185,7 @@ def AliasModule(modname, modpath, attrname=None):
 
     def getmod():
         if not mod:
-            x = importobj(modpath, None)
-            if attrname is not None:
-                x = getattr(x, attrname)
-            mod.append(x)
+            mod.append(__import__(modpath, None, None, ['__doc__']))
         return mod[0]
 
     class AliasModule(ModuleType):
